@@ -1,0 +1,559 @@
+{% extends 'base.html' %}
+
+{% block title %}MAARGSETU - Your Journey, Made Smarter | Indian Public Transport{% endblock %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+<section class="hero-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      
+      <!-- Hero Left: Pitch & Route Search Card -->
+      <div class="col-lg-7">
+        <div class="mb-4">
+          <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2 rounded-pill mb-3">
+            <i class="bi bi-geo-alt-fill me-1"></i> Demo City: Ludhiana, Punjab
+          </span>
+          <h1 class="hero-title mb-3" data-i18n="hero_heading">
+            Your Journey, <span class="gradient-text">Made Smarter.</span>
+          </h1>
+          <p class="hero-subtitle mb-4" data-i18n="hero_subheading">
+            Intelligent multimodal public transit navigation for Indian cities. Discover direct and transfer bus routes, stop sequences, schedules, and fare estimates with zero guesswork.
+          </p>
+        </div>
+
+        <!-- Interactive Journey Search Card -->
+        <div class="search-box-card">
+          <form id="heroSearchForm" action="{{ url_for('find_routes_view') }}" method="GET">
+            <div class="row g-3">
+              
+              <!-- Source Input -->
+              <div class="col-12 position-relative">
+                <label for="heroSourceInput" class="form-label small fw-bold text-navy" data-i18n="label_source">
+                  Starting Location / From
+                </label>
+                <div class="input-group-custom">
+                  <i class="bi bi-geo-alt-fill icon-prefix text-success me-2"></i>
+                  <input type="text" id="heroSourceInput" name="from" placeholder="e.g. Ludhiana Junction Railway Station..." autocomplete="off" required data-i18n-ph="ph_source">
+                  
+                  <!-- Voice Search Button -->
+                  <button type="button" class="btn-input-tool btn-voice-input" data-target-input="heroSourceInput" title="Speak to search using Voice" aria-label="Voice Search Source">
+                    <i class="bi bi-mic-fill"></i>
+                  </button>
+                  <!-- Current Location Pin Button -->
+                  <button type="button" class="btn-input-tool" id="heroLocBtn" title="Use current GPS location" aria-label="Use Current Location">
+                    <i class="bi bi-crosshair"></i>
+                  </button>
+                </div>
+                <!-- Autocomplete Dropdown -->
+                <div id="heroSourceDropdown" class="autocomplete-dropdown"></div>
+              </div>
+
+              <!-- Swap Button Row -->
+              <div class="col-12 text-center py-0" style="margin-top: -8px; margin-bottom: -8px; z-index: 5;">
+                <button type="button" class="btn-swap-locations" id="heroSwapBtn" title="Swap From and To" aria-label="Swap Locations">
+                  <i class="bi bi-arrow-down-up"></i>
+                </button>
+              </div>
+
+              <!-- Destination Input -->
+              <div class="col-12 position-relative">
+                <label for="heroDestInput" class="form-label small fw-bold text-navy" data-i18n="label_destination">
+                  Destination / To
+                </label>
+                <div class="input-group-custom">
+                  <i class="bi bi-flag-fill icon-prefix text-danger me-2"></i>
+                  <input type="text" id="heroDestInput" name="to" placeholder="e.g. Punjab Agricultural University (PAU)..." autocomplete="off" required data-i18n-ph="ph_destination">
+                  
+                  <!-- Voice Search Button -->
+                  <button type="button" class="btn-input-tool btn-voice-input" data-target-input="heroDestInput" title="Speak destination using Voice" aria-label="Voice Search Destination">
+                    <i class="bi bi-mic-fill"></i>
+                  </button>
+                </div>
+                <!-- Autocomplete Dropdown -->
+                <div id="heroDestDropdown" class="autocomplete-dropdown"></div>
+              </div>
+
+              <!-- Travel Preference & Departure Time -->
+              <div class="col-md-6">
+                <label for="heroPreference" class="form-label small fw-bold text-navy" data-i18n="label_preference">Travel Preference</label>
+                <select class="form-select rounded-3 py-2 border" id="heroPreference" name="pref">
+                  <option value="recommended" selected data-i18n="pref_recommended">Recommended (Balanced)</option>
+                  <option value="fastest" data-i18n="pref_fastest">Fastest Route</option>
+                  <option value="fewest_transfers" data-i18n="pref_transfers">Fewest Transfers</option>
+                  <option value="lowest_fare" data-i18n="pref_fare">Lowest Estimated Fare</option>
+                  <option value="accessible" data-i18n="pref_accessible">Wheelchair Accessible Only</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label for="heroDepartureTime" class="form-label small fw-bold text-navy" data-i18n="label_departure">Departure Time</label>
+                <input type="time" class="form-control rounded-3 py-2 border" id="heroDepartureTime" name="time" value="08:30">
+              </div>
+
+              <!-- Search Submit Button -->
+              <div class="col-12 mt-3">
+                <button type="submit" class="btn btn-primary w-100 py-3 fw-bold rounded-3 shadow-sm d-flex align-items-center justify-content-center gap-2" style="font-size: 1.05rem;" data-i18n="btn_search_routes">
+                  <i class="bi bi-search"></i> Search Available Routes
+                </button>
+              </div>
+
+            </div>
+          </form>
+
+          <!-- Popular Quick Chips -->
+          <div class="mt-3 pt-3 border-top">
+            <span class="small text-muted me-2 fw-semibold">Popular Hubs:</span>
+            <div class="d-inline-flex flex-wrap gap-1 mt-1">
+              <span class="badge bg-light text-dark border px-2 py-1" style="cursor: pointer;" onclick="setHeroRoute('Ludhiana Junction Railway Station', 'Punjab Agricultural University (PAU Gate 2)')">Station ➔ PAU</span>
+              <span class="badge bg-light text-dark border px-2 py-1" style="cursor: pointer;" onclick="setHeroRoute('Amar Shaheed Sukhdev ISBT (Bus Stand)', 'BRS Nagar Main Market')">ISBT ➔ BRS Nagar</span>
+              <span class="badge bg-light text-dark border px-2 py-1" style="cursor: pointer;" onclick="setHeroRoute('Clock Tower (Ghanta Ghar)', 'Westend Mall / Wave Cinema')">Clock Tower ➔ Westend</span>
+              <span class="badge bg-light text-dark border px-2 py-1" style="cursor: pointer;" onclick="setHeroRoute('Samrala Chowk', 'Sarabha Nagar Market (Kipps)')">Samrala ➔ Sarabha Nagar</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Right: Modern Public Transit Illustration -->
+      <div class="col-lg-5 text-center">
+        <div class="position-relative">
+          <img src="{{ url_for('static', filename='img/bus-hero.svg') }}" alt="MAARGSETU Smart City Bus Illustration" class="img-fluid rounded-4 shadow-lg border" style="max-height: 440px; width: 100%; object-fit: cover;">
+          
+          <!-- Live Demo Counter Card -->
+          <div class="custom-card p-3 position-absolute bottom-0 start-50 translate-middle-x mb-n3 shadow-lg border-primary d-none d-sm-flex align-items-center gap-3 bg-white" style="width: 88%;">
+            <div class="feature-icon-wrapper feature-icon-green mb-0" style="width: 44px; height: 44px;">
+              <i class="bi bi-check2-circle fs-4"></i>
+            </div>
+            <div class="text-start">
+              <div class="fw-bold text-navy" style="font-size: 13px;">Realistic Sample Ludhiana Network</div>
+              <div class="small text-muted" style="font-size: 11px;">20 Interconnected Stops • 7 Transit Lines • Fare Slabs</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ANNOUNCEMENTS / LIVE NOTICES BAR -->
+{% if announcements %}
+<section class="announcement-ticker">
+  <div class="container d-flex align-items-center">
+    <span class="badge bg-primary text-white me-3 px-2 py-1 text-uppercase fw-bold" style="font-size: 11px;">
+      <i class="bi bi-megaphone-fill me-1"></i> Notices
+    </span>
+    <div class="marquee-wrapper overflow-hidden w-100">
+      <div class="d-flex gap-4 small fw-medium">
+        {% for a in announcements %}
+          <span>
+            <strong class="text-primary">{{ a.title }}:</strong> {{ a.description }}
+          </span>
+          <span class="text-muted">|</span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- WHY CHOOSE MAARGSETU SECTION -->
+<section class="py-5 bg-white">
+  <div class="container py-4">
+    <div class="section-header">
+      <span class="section-tag" data-i18n="sec_why_title">Why Choose MAARGSETU?</span>
+      <h2 class="fw-bold text-navy">Public Transit Designed for Real Indian Commutes</h2>
+      <p class="text-muted mx-auto" style="max-width: 650px;" data-i18n="sec_why_subtitle">
+        Say goodbye to confusing bus numbers and uncertain interchange stops. MAARGSETU connects routes with complete transparency.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <!-- Card 1 -->
+      <div class="col-lg-3 col-md-6">
+        <div class="custom-card">
+          <div class="feature-icon-wrapper feature-icon-blue">
+            <i class="bi bi-diagram-3-fill"></i>
+          </div>
+          <h5 class="fw-bold mb-2">Smart Interchange Routing</h5>
+          <p class="text-muted small mb-0">
+            Intelligent graph routing algorithm automatically calculates optimal transfer points across connecting bus routes with realistic transfer wait windows.
+          </p>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="col-lg-3 col-md-6">
+        <div class="custom-card">
+          <div class="feature-icon-wrapper feature-icon-cyan">
+            <i class="bi bi-currency-rupee"></i>
+          </div>
+          <h5 class="fw-bold mb-2">Fare Transparency</h5>
+          <p class="text-muted small mb-0">
+            Accurate stage-based bus fare calculations so passengers, students, and daily office commuters know exact ticket costs upfront.
+          </p>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="col-lg-3 col-md-6">
+        <div class="custom-card">
+          <div class="feature-icon-wrapper feature-icon-green">
+            <i class="bi bi-mic-fill"></i>
+          </div>
+          <h5 class="fw-bold mb-2">Voice & Bilingual Access</h5>
+          <p class="text-muted small mb-0">
+            Native voice search and one-click Hindi translation make journey planning inclusive for non-English speakers and mobile commuters on the go.
+          </p>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="col-lg-3 col-md-6">
+        <div class="custom-card">
+          <div class="feature-icon-wrapper feature-icon-purple">
+            <i class="bi bi-person-wheelchair"></i>
+          </div>
+          <h5 class="fw-bold mb-2">Accessible Mobility</h5>
+          <p class="text-muted small mb-0">
+            Filter specifically for stops with wheelchair ramps, tactile paths, digital arrival boards, and passenger shelters.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN FEATURES SECTION -->
+<section class="py-5" style="background-color: #f8fafc;">
+  <div class="container py-4">
+    <div class="section-header">
+      <span class="section-tag" data-i18n="sec_features_title">Intelligent Capabilities</span>
+      <h2 class="fw-bold text-navy">Comprehensive Suite of Transit Tools</h2>
+      <p class="text-muted mx-auto" style="max-width: 650px;">
+        Everything commuters need from first-mile walking directions to bus sequences and schedule timetables.
+      </p>
+    </div>
+
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <div class="d-flex flex-column gap-3">
+          <div class="custom-card p-3 d-flex gap-3 align-items-start">
+            <div class="feature-icon-wrapper feature-icon-blue mb-0 flex-shrink-0" style="width: 46px; height: 46px;">
+              <i class="bi bi-map-fill fs-5"></i>
+            </div>
+            <div>
+              <h6 class="fw-bold text-navy mb-1">Interactive OpenStreetMap Visualization</h6>
+              <p class="small text-muted mb-0">Explore complete route lines, boarding points, intermediate stops, and transfer hubs with interactive Leaflet.js maps.</p>
+            </div>
+          </div>
+
+          <div class="custom-card p-3 d-flex gap-3 align-items-start">
+            <div class="feature-icon-wrapper feature-icon-cyan mb-0 flex-shrink-0" style="width: 46px; height: 46px;">
+              <i class="bi bi-pin-map-fill fs-5"></i>
+            </div>
+            <div>
+              <h6 class="fw-bold text-navy mb-1">Nearby Stops & Geolocation</h6>
+              <p class="small text-muted mb-0">Detect your current GPS location to find stops within walking distance, passing bus routes, and shelter facilities.</p>
+            </div>
+          </div>
+
+          <div class="custom-card p-3 d-flex gap-3 align-items-start">
+            <div class="feature-icon-wrapper feature-icon-green mb-0 flex-shrink-0" style="width: 46px; height: 46px;">
+              <i class="bi bi-card-checklist fs-5"></i>
+            </div>
+            <div>
+              <h6 class="fw-bold text-navy mb-1">Bus Route Directory & Timetables</h6>
+              <p class="small text-muted mb-0">Browse all 7 demonstration city routes with detailed stop sequence catalogs, departure intervals, and operating windows.</p>
+            </div>
+          </div>
+
+          <div class="custom-card p-3 d-flex gap-3 align-items-start">
+            <div class="feature-icon-wrapper feature-icon-purple mb-0 flex-shrink-0" style="width: 46px; height: 46px;">
+              <i class="bi bi-bookmark-heart-fill fs-5"></i>
+            </div>
+            <div>
+              <h6 class="fw-bold text-navy mb-1">Favourites & Repeat Searches</h6>
+              <p class="small text-muted mb-0">Save frequently traveled office and university routes to your passenger dashboard for instant one-click recalculations.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature Visual Graphic -->
+      <div class="col-lg-6">
+        <div class="custom-card p-4 bg-white border-primary shadow-lg position-relative overflow-hidden">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="badge bg-success text-white px-3 py-1"><i class="bi bi-lightning-charge-fill me-1"></i>Sample Trip Preview</span>
+            <span class="fw-bold text-primary">Ludhiana Transit Network</span>
+          </div>
+
+          <div class="p-3 bg-light rounded-3 mb-3 border">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold text-navy">Route 101: Green Express</span>
+              <span class="badge bg-primary">₹25 Fare</span>
+            </div>
+            <div class="small text-muted mb-2"><i class="bi bi-arrow-right-circle text-primary"></i> Jalandhar Bypass ➔ Westend Mall via Clock Tower & Aarti Chowk</div>
+            <div class="progress" style="height: 6px;">
+              <div class="progress-bar bg-success" role="progressbar" style="width: 65%;"></div>
+            </div>
+          </div>
+
+          <div class="p-3 bg-light rounded-3 mb-3 border">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold text-navy">Route 107: Student Shuttle</span>
+              <span class="badge bg-info text-dark">₹15 Subsidized</span>
+            </div>
+            <div class="small text-muted mb-2"><i class="bi bi-arrow-right-circle text-info"></i> Railway Station ➔ PAU Gate 2 via Ghumar Mandi</div>
+            <div class="progress" style="height: 6px;">
+              <div class="progress-bar bg-info" role="progressbar" style="width: 40%;"></div>
+            </div>
+          </div>
+
+          <div class="text-center mt-3">
+            <a href="{{ url_for('explore_view') }}" class="btn btn-outline-primary btn-sm rounded-pill px-4">
+              Explore All 7 City Routes <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS IN 3 STEPS -->
+<section class="py-5 bg-white border-top">
+  <div class="container py-4">
+    <div class="section-header">
+      <span class="section-tag" data-i18n="sec_how_title">How It Works in 3 Simple Steps</span>
+      <h2 class="fw-bold text-navy">Plan Your City Commute Effortlessly</h2>
+    </div>
+
+    <div class="row g-4 text-center">
+      <div class="col-md-4">
+        <div class="p-4 rounded-4 bg-light border h-100">
+          <div class="display-5 fw-black text-primary mb-3">01</div>
+          <h5 class="fw-bold mb-2">Enter Locations</h5>
+          <p class="text-muted small mb-0">Type your starting point and destination, use speech voice search, or pick your live GPS location with one click.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="p-4 rounded-4 bg-light border h-100">
+          <div class="display-5 fw-black text-primary mb-3">02</div>
+          <h5 class="fw-bold mb-2">Compare Route Choices</h5>
+          <p class="text-muted small mb-0">Review 4 tailored options: Fastest, Fewest Transfers, Lowest Fare, and Recommended routes calculated by graph engine.</p>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="p-4 rounded-4 bg-light border h-100">
+          <div class="display-5 fw-black text-primary mb-3">03</div>
+          <h5 class="fw-bold mb-2">Board with Confidence</h5>
+          <p class="text-muted small mb-0">Follow turn-by-turn boarding instructions, intermediate stop catalogs, transfer points, and next departure timetables.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOCIAL IMPACT HIGHLIGHT SECTION -->
+<section class="py-5" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #f8fafc;">
+  <div class="container py-4">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <span class="badge bg-info text-dark px-3 py-1 rounded-pill mb-3" data-i18n="sec_impact_title">Social Impact & Public Good</span>
+        <h2 class="fw-bold text-white mb-3">Empowering Commuters Across Indian Cities</h2>
+        <p class="text-secondary mb-4" style="line-height: 1.7;">
+          Public bus systems are the economic lifeline of Indian tier-1 and tier-2 cities. Yet millions of students, office commuters, and women face uncertainty regarding route numbers, transfer stops, and timings. MAARGSETU bridges this digital divide through open, accessible, bilingual transit technology.
+        </p>
+
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-mortarboard-fill text-cyan fs-4"></i>
+              <span class="small fw-semibold">College & Student Route Planning</span>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-shield-check text-cyan fs-4"></i>
+              <span class="small fw-semibold">Well-lit & Sheltered Stop Indicators</span>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-wallet2 text-cyan fs-4"></i>
+              <span class="small fw-semibold">Budget-conscious Fare Optimizers</span>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-universal-access text-cyan fs-4"></i>
+              <span class="small fw-semibold">Barrier-Free Ramp Verification</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <a href="{{ url_for('about_view') }}" class="btn btn-outline-light rounded-pill px-4">
+            Learn More About Our Mission <i class="bi bi-arrow-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="col-lg-5 text-center">
+        <div class="p-4 rounded-4" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);">
+          <i class="bi bi-quote fs-1 text-cyan opacity-50"></i>
+          <p class="fst-italic small text-light mb-3">
+            "A developed country is not a place where the poor have cars. It's where the rich use public transportation."
+          </p>
+          <div class="fw-bold text-cyan">— Gustavo Petro</div>
+          <small class="text-secondary">Urban Transit Philosophy</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- POPULAR BUS STOPS PREVIEW -->
+<section class="py-5 bg-white">
+  <div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+      <div>
+        <span class="section-tag mb-1">Transit Hubs</span>
+        <h3 class="fw-bold text-navy mb-0">Key Bus Stops in Ludhiana Demo Network</h3>
+      </div>
+      <a href="{{ url_for('nearby_stops_view') }}" class="btn btn-outline-primary rounded-pill px-3 mt-2 mt-md-0">
+        View All On Map <i class="bi bi-pin-map ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row g-3">
+      {% for stop in popular_stops %}
+      <div class="col-lg-3 col-md-4 col-sm-6">
+        <div class="custom-card p-3">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="badge bg-primary-subtle text-primary fw-bold" style="font-size: 10px;">Stop #{{ stop.id }}</span>
+            <i class="bi bi-bus-front text-muted"></i>
+          </div>
+          <h6 class="fw-bold text-navy mb-1" style="font-size: 14px;">{{ stop.stop_name }}</h6>
+          <div class="small text-muted mb-2"><i class="bi bi-geo-alt"></i> {{ stop.area }}</div>
+          <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+            <a href="{{ url_for('find_routes_view', **{'from': stop.stop_name}) }}" class="small text-primary fw-bold">
+              Depart from here <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Autocomplete & Quick Route selection on Homepage
+  document.addEventListener('DOMContentLoaded', () => {
+    fetch('/api/stops')
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          const stops = data.stops;
+          setupHomeAutocomplete('heroSourceInput', 'heroSourceDropdown', stops);
+          setupHomeAutocomplete('heroDestInput', 'heroDestDropdown', stops);
+        }
+      });
+
+    // Swap button
+    const swapBtn = document.getElementById('heroSwapBtn');
+    if (swapBtn) {
+      swapBtn.addEventListener('click', () => {
+        const s = document.getElementById('heroSourceInput');
+        const d = document.getElementById('heroDestInput');
+        const temp = s.value;
+        s.value = d.value;
+        d.value = temp;
+      });
+    }
+
+    // Geolocation button
+    const locBtn = document.getElementById('heroLocBtn');
+    if (locBtn) {
+      locBtn.addEventListener('click', () => {
+        showToast('Acquiring GPS location...', 'info');
+        getCurrentUserLocation(
+          (coords) => {
+            const s = document.getElementById('heroSourceInput');
+            if (s) {
+              s.value = 'Amar Shaheed Sukhdev ISBT (Bus Stand)'; // Closest demo hub
+              showToast('Located nearest transit hub: ISBT Ludhiana', 'success');
+            }
+          },
+          (err) => {
+            showToast('Location permission denied or unavailable.', 'warning');
+          }
+        );
+      });
+    }
+  });
+
+  function setupHomeAutocomplete(inputId, dropdownId, stops) {
+    const input = document.getElementById(inputId);
+    const dropdown = document.getElementById(dropdownId);
+    if (!input || !dropdown) return;
+
+    input.addEventListener('input', function() {
+      const q = this.value.trim().toLowerCase();
+      dropdown.innerHTML = '';
+      if (q.length < 1) {
+        dropdown.style.display = 'none';
+        return;
+      }
+
+      const matches = stops.filter(s => s.stop_name.toLowerCase().includes(q) || s.area.toLowerCase().includes(q)).slice(0, 6);
+      if (matches.length === 0) {
+        dropdown.style.display = 'none';
+        return;
+      }
+
+      matches.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'autocomplete-item';
+        div.innerHTML = `
+          <i class="bi bi-geo-alt text-primary"></i>
+          <div>
+            <div class="stop-name">${item.stop_name}</div>
+            <div class="stop-area">${item.area}</div>
+          </div>
+        `;
+        div.addEventListener('click', () => {
+          input.value = item.stop_name;
+          dropdown.style.display = 'none';
+        });
+        dropdown.appendChild(div);
+      });
+      dropdown.style.display = 'block';
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.style.display = 'none';
+      }
+    });
+  }
+
+  function setHeroRoute(src, dst) {
+    const s = document.getElementById('heroSourceInput');
+    const d = document.getElementById('heroDestInput');
+    if (s && d) {
+      s.value = src;
+      d.value = dst;
+      document.getElementById('heroSearchForm').submit();
+    }
+  }
+</script>
+{% endblock %}

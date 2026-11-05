@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 450" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgSky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#eff6ff" />
+      <stop offset="100%" stop-color="#e0f2fe" />
+    </linearGradient>
+    <linearGradient id="busBody" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1d4ed8" />
+      <stop offset="50%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <linearGradient id="busRoof" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.7" />
+    </linearGradient>
+    <linearGradient id="roadSurf" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <filter id="busShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="15" stdDeviation="15" flood-color="#0f172a" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <!-- Background Canvas -->
+  <rect width="700" height="450" rx="24" fill="url(#bgSky)"/>
+
+  <!-- City Skyline Silhouette (Background) -->
+  <g fill="#cbd5e1" opacity="0.65">
+    <rect x="40" y="160" width="45" height="180" rx="4"/>
+    <rect x="95" y="120" width="60" height="220" rx="4"/>
+    <rect x="165" y="190" width="50" height="150" rx="4"/>
+    <rect x="225" y="140" width="70" height="200" rx="4"/>
+    <rect x="305" y="170" width="55" height="170" rx="4"/>
+    <rect x="370" y="110" width="80" height="230" rx="4"/>
+    <rect x="460" y="150" width="60" height="190" rx="4"/>
+    <rect x="530" y="130" width="75" height="210" rx="4"/>
+    <rect x="615" y="180" width="50" height="160" rx="4"/>
+  </g>
+
+  <!-- Elevated Metro / Flyover Pillars & Deck -->
+  <g fill="#94a3b8" opacity="0.8">
+    <rect x="90" y="180" width="18" height="160" rx="3"/>
+    <rect x="330" y="180" width="18" height="160" rx="3"/>
+    <rect x="570" y="180" width="18" height="160" rx="3"/>
+    <!-- Flyover girder -->
+    <rect x="0" y="170" width="700" height="16" rx="4" fill="#64748b"/>
+    <!-- Guard rail -->
+    <rect x="0" y="164" width="700" height="6" fill="#0284c7"/>
+  </g>
+
+  <!-- Roadway -->
+  <rect x="0" y="330" width="700" height="120" fill="url(#roadSurf)"/>
+  <!-- Road Markings -->
+  <g fill="#f8fafc" opacity="0.8">
+    <rect x="40" y="390" width="80" height="8" rx="4"/>
+    <rect x="180" y="390" width="80" height="8" rx="4"/>
+    <rect x="320" y="390" width="80" height="8" rx="4"/>
+    <rect x="460" y="390" width="80" height="8" rx="4"/>
+    <rect x="600" y="390" width="80" height="8" rx="4"/>
+  </g>
+
+  <!-- Modern EV City Bus (MAARGSETU Smart Bus) -->
+  <g transform="translate(110, 195)" filter="url(#busShadow)">
+    <!-- Roof AC / Battery pack -->
+    <rect x="70" y="0" width="310" height="18" rx="8" fill="url(#busRoof)"/>
+    <rect x="85" y="4" width="80" height="10" rx="3" fill="#06b6d4" opacity="0.8"/>
+    <rect x="180" y="4" width="180" height="10" rx="3" fill="#334155"/>
+
+    <!-- Main Bus Chassis -->
+    <rect x="20" y="14" width="440" height="140" rx="24" fill="url(#busBody)"/>
+    
+    <!-- White Accent Stripe & Indian Flag Colorway Dash -->
+    <path d="M 20 110 L 460 110 L 460 122 L 20 122 Z" fill="#ffffff" opacity="0.95"/>
+    <path d="M 20 122 L 460 122 L 460 126 L 20 126 Z" fill="#f97316"/>
+    <path d="M 20 126 L 460 126 L 460 130 L 20 130 Z" fill="#10b981"/>
+
+    <!-- Front Windshield & Windows -->
+    <g fill="url(#glassGrad)">
+      <!-- Large Front windshield (sloped) -->
+      <path d="M 405 24 L 448 38 L 452 95 L 405 95 Z" rx="6"/>
+      <!-- Passenger Windows -->
+      <rect x="330" y="26" width="65" height="70" rx="8"/>
+      <rect x="255" y="26" width="65" height="70" rx="8"/>
+      <rect x="180" y="26" width="65" height="70" rx="8"/>
+      <rect x="105" y="26" width="65" height="70" rx="8"/>
+      <rect x="35" y="26" width="60" height="70" rx="8"/>
+    </g>
+
+    <!-- Digital Route LED Display (Front Top) -->
+    <rect x="360" y="20" width="85" height="14" rx="4" fill="#0f172a"/>
+    <text x="402" y="31" font-family="monospace" font-size="9" font-weight="900" fill="#38bdf8" text-anchor="middle">
+      101 EXPRESS
+    </text>
+
+    <!-- Brand Decal on Bus -->
+    <text x="140" y="120" font-family="sans-serif" font-size="11" font-weight="900" fill="#0f172a" letter-spacing="1">
+      MAARG<tspan fill="#2563eb">SETU</tspan> SMART TRANSIT
+    </text>
+
+    <!-- Headlights & Tail Lights -->
+    <rect x="454" y="105" width="8" height="16" rx="4" fill="#fef08a"/>
+    <rect x="18" y="105" width="6" height="16" rx="3" fill="#ef4444"/>
+
+    <!-- Wheel Arches and Wheels -->
+    <!-- Front Wheel -->
+    <circle cx="380" cy="154" r="32" fill="#0f172a"/>
+    <circle cx="380" cy="154" r="20" fill="#475569"/>
+    <circle cx="380" cy="154" r="10" fill="#cbd5e1"/>
+    
+    <!-- Rear Wheel -->
+    <circle cx="110" cy="154" r="32" fill="#0f172a"/>
+    <circle cx="110" cy="154" r="20" fill="#475569"/>
+    <circle cx="110" cy="154" r="10" fill="#cbd5e1"/>
+  </g>
+
+  <!-- Smart Connected Wave & Floating Location Pins -->
+  <g>
+    <!-- Cyan pulsing beacon -->
+    <circle cx="490" cy="120" r="28" fill="#06b6d4" opacity="0.15"/>
+    <circle cx="490" cy="120" r="16" fill="#06b6d4" opacity="0.3"/>
+    <circle cx="490" cy="120" r="7" fill="#0284c7"/>
+
+    <!-- Connected route dashed arc -->
+    <path d="M 490 120 C 560 90, 600 140, 630 190" fill="none" stroke="#0284c7" stroke-width="3" stroke-dasharray="6, 5"/>
+    <circle cx="630" cy="190" r="6" fill="#10b981"/>
+
+    <!-- Floating Badge: Smart Route AI -->
+    <g transform="translate(480, 50)" filter="url(#busShadow)">
+      <rect width="180" height="42" rx="12" fill="#ffffff"/>
+      <circle cx="24" cy="21" r="10" fill="#10b981"/>
+      <!-- Check icon -->
+      <path d="M 20 21 L 23 24 L 28 17" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+      <text x="44" y="18" font-family="sans-serif" font-size="11" font-weight="800" fill="#0f172a">Optimal Route Found</text>
+      <text x="44" y="32" font-family="sans-serif" font-size="10" font-weight="600" fill="#64748b">Zero Transfers • 20 Mins</text>
+    </g>
+  </g>
+</svg>

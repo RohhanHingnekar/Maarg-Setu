@@ -1,0 +1,491 @@
+{% extends 'base.html' %}
+
+{% block title %}Administrator Portal - MAARGSETU{% endblock %}
+
+{% block extra_head %}
+<!-- Chart.js 4.4 CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Admin Header -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge bg-danger text-white px-3 py-1 rounded-pill mb-2">
+        <i class="bi bi-shield-lock-fill me-1"></i> System Administration
+      </span>
+      <h2 class="fw-bold text-navy mb-0">MAARGSETU Transit Admin Portal</h2>
+      <p class="text-muted small mb-0">Manage bus stops, routes, timetables, announcements, and view commuter search analytics.</p>
+    </div>
+    <div class="mt-2 mt-md-0 d-flex gap-2">
+      <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3" onclick="openAddStopModal()">
+        <i class="bi bi-plus-circle me-1"></i> Add Bus Stop
+      </button>
+      <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#routeModal">
+        <i class="bi bi-plus-circle me-1"></i> Add Bus Route
+      </button>
+      <button type="button" class="btn btn-warning btn-sm rounded-pill px-3 text-dark fw-bold" data-bs-toggle="modal" data-bs-target="#announcementModal">
+        <i class="bi bi-megaphone me-1"></i> Post Announcement
+      </button>
+    </div>
+  </div>
+
+  <!-- KPI Statistics Widgets -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-3 col-sm-6">
+      <div class="stat-widget">
+        <div>
+          <div class="stat-widget-label">Bus Stops in Network</div>
+          <div class="stat-widget-num text-primary">{{ total_stops }}</div>
+        </div>
+        <div class="feature-icon-wrapper feature-icon-blue mb-0">
+          <i class="bi bi-geo-alt-fill fs-4"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-3 col-sm-6">
+      <div class="stat-widget">
+        <div>
+          <div class="stat-widget-label">Active Bus Lines</div>
+          <div class="stat-widget-num text-success">{{ total_routes }}</div>
+        </div>
+        <div class="feature-icon-wrapper feature-icon-green mb-0">
+          <i class="bi bi-bus-front-fill fs-4"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-3 col-sm-6">
+      <div class="stat-widget">
+        <div>
+          <div class="stat-widget-label">Registered Accounts</div>
+          <div class="stat-widget-num text-purple" style="color: #8b5cf6;">{{ total_users }}</div>
+        </div>
+        <div class="feature-icon-wrapper feature-icon-purple mb-0">
+          <i class="bi bi-people-fill fs-4"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-3 col-sm-6">
+      <div class="stat-widget">
+        <div>
+          <div class="stat-widget-label">Journey Queries Logged</div>
+          <div class="stat-widget-num text-cyan" style="color: #0891b2;">{{ total_searches }}</div>
+        </div>
+        <div class="feature-icon-wrapper feature-icon-cyan mb-0">
+          <i class="bi bi-search fs-4"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="row g-4 mb-4">
+    <!-- Chart 1: Popular Destinations -->
+    <div class="col-lg-5">
+      <div class="custom-card p-4">
+        <h6 class="fw-bold text-navy mb-3"><i class="bi bi-pie-chart-fill text-primary me-2"></i>Most Searched Transit Destinations</h6>
+        <div style="height: 260px; position: relative;">
+          <canvas id="destinationsChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart 2: Route Stop Counts -->
+    <div class="col-lg-7">
+      <div class="custom-card p-4">
+        <h6 class="fw-bold text-navy mb-3"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Stops per Bus Route Corridor</h6>
+        <div style="height: 260px; position: relative;">
+          <canvas id="routeStopsChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Tabs -->
+  <ul class="nav nav-tabs mb-4" id="adminTabs" role="tablist">
+    <li class="nav-item">
+      <button class="nav-link active fw-bold" id="stops-mgmt-tab" data-bs-toggle="tab" data-bs-target="#stops-pane" type="button" role="tab">
+        <i class="bi bi-pin-map me-1"></i> Bus Stops ({{ stops|length }})
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link fw-bold" id="routes-mgmt-tab" data-bs-toggle="tab" data-bs-target="#routes-pane" type="button" role="tab">
+        <i class="bi bi-signpost-2 me-1"></i> Bus Routes ({{ routes|length }})
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link fw-bold" id="ann-mgmt-tab" data-bs-toggle="tab" data-bs-target="#ann-pane" type="button" role="tab">
+        <i class="bi bi-megaphone me-1"></i> Announcements ({{ announcements|length }})
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link fw-bold" id="users-mgmt-tab" data-bs-toggle="tab" data-bs-target="#users-pane" type="button" role="tab">
+        <i class="bi bi-people me-1"></i> Registered Users ({{ users|length }})
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link fw-bold" id="logs-mgmt-tab" data-bs-toggle="tab" data-bs-target="#logs-pane" type="button" role="tab">
+        <i class="bi bi-journal-text me-1"></i> Recent Searches ({{ search_logs|length }})
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content" id="adminTabsContent">
+    
+    <!-- TAB 1: BUS STOPS MANAGEMENT -->
+    <div class="tab-pane fade show active" id="stops-pane" role="tabpanel">
+      <div class="custom-card p-0 overflow-hidden">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 table-custom">
+            <thead>
+              <tr>
+                <th style="width: 60px;">ID</th>
+                <th>Stop Name</th>
+                <th>Locality / Area</th>
+                <th>Latitude, Longitude</th>
+                <th>Facilities</th>
+                <th style="width: 130px;" class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in stops %}
+              <tr>
+                <td class="fw-bold text-muted">#{{ s.id }}</td>
+                <td class="fw-bold text-navy">{{ s.stop_name }}</td>
+                <td><span class="badge bg-light text-dark border">{{ s.area }}</span></td>
+                <td class="font-monospace small">{{ s.latitude|round(4) }}, {{ s.longitude|round(4) }}</td>
+                <td class="small text-muted">{{ s.facilities }}</td>
+                <td class="text-end">
+                  <button class="btn btn-xs btn-outline-primary me-1" title="Edit Stop" onclick="openEditStopModal({{ s.id }}, '{{ s.stop_name|replace("'", "\\'") }}', '{{ s.area|replace("'", "\\'") }}', {{ s.latitude }}, {{ s.longitude }}, '{{ s.facilities|replace("'", "\\'") }}')">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button class="btn btn-xs btn-outline-danger" title="Delete Stop" onclick="deleteStop({{ s.id }}, '{{ s.stop_name|replace("'", "\\'") }}')">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: BUS ROUTES MANAGEMENT -->
+    <div class="tab-pane fade" id="routes-pane" role="tabpanel">
+      <div class="custom-card p-0 overflow-hidden">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 table-custom">
+            <thead>
+              <tr>
+                <th>Route Number</th>
+                <th>Route Name</th>
+                <th>Terminals</th>
+                <th>Est. Duration</th>
+                <th>Operating Window</th>
+                <th>Stop Count</th>
+                <th class="text-end" style="width: 120px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in routes %}
+              <tr>
+                <td>
+                  <span class="badge text-white px-2 py-1 fw-bold" style="background-color: {{ r.color_code or '#2563eb' }}; font-size: 13px;">
+                    Route {{ r.route_number }}
+                  </span>
+                </td>
+                <td class="fw-bold text-navy">{{ r.route_name }}</td>
+                <td class="small">{{ r.start_name }} ➔ {{ r.end_name }}</td>
+                <td><span class="badge bg-light text-dark border">~{{ r.estimated_duration }} mins</span></td>
+                <td class="small font-monospace">{{ r.operating_start }} - {{ r.operating_end }}</td>
+                <td><span class="badge bg-primary-subtle text-primary">{{ r.stop_count }} stops</span></td>
+                <td class="text-end">
+                  <a href="{{ url_for('route_detail_view', route_id=r.id) }}" class="btn btn-xs btn-outline-secondary me-1" title="View Details">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                  <button class="btn btn-xs btn-outline-danger" title="Delete Route" onclick="deleteRoute({{ r.id }}, '{{ r.route_number }}')">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: ANNOUNCEMENTS MANAGEMENT -->
+    <div class="tab-pane fade" id="ann-pane" role="tabpanel">
+      <div class="custom-card p-0 overflow-hidden">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 table-custom">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Associated Route</th>
+                <th>Posted Date</th>
+                <th class="text-end" style="width: 100px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in announcements %}
+              <tr>
+                <td class="fw-bold text-navy">{{ a.title }}</td>
+                <td class="small text-muted">{{ a.description }}</td>
+                <td>
+                  {% if a.route_number %}
+                    <span class="badge bg-info text-dark">Route {{ a.route_number }}</span>
+                  {% else %}
+                    <span class="badge bg-light text-secondary border">City-wide</span>
+                  {% endif %}
+                </td>
+                <td class="small text-muted">{{ a.created_at[:10] }}</td>
+                <td class="text-end">
+                  <button class="btn btn-xs btn-outline-danger" onclick="deleteAnnouncement({{ a.id }})">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: REGISTERED USERS AUDIT -->
+    <div class="tab-pane fade" id="users-pane" role="tabpanel">
+      <div class="custom-card p-0 overflow-hidden">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 table-custom">
+            <thead>
+              <tr>
+                <th>User ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Registration Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in users %}
+              <tr>
+                <td class="fw-bold text-muted">#{{ u.id }}</td>
+                <td class="fw-bold text-navy">{{ u.name }}</td>
+                <td>{{ u.email }}</td>
+                <td>
+                  <span class="badge {% if u.role == 'admin' %}bg-danger{% else %}bg-primary{% endif %}">
+                    {{ u.role|upper }}
+                  </span>
+                </td>
+                <td class="small text-muted">{{ u.created_at }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: RECENT SEARCH LOGS -->
+    <div class="tab-pane fade" id="logs-pane" role="tabpanel">
+      <div class="custom-card p-0 overflow-hidden">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 table-custom">
+            <thead>
+              <tr>
+                <th>Log ID</th>
+                <th>User</th>
+                <th>Origin / Source</th>
+                <th>Destination</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for log in search_logs %}
+              <tr>
+                <td class="fw-bold text-muted">#{{ log.id }}</td>
+                <td class="small">{{ log.user_name or 'Anonymous Visitor' }}</td>
+                <td class="fw-semibold text-navy">{{ log.source }}</td>
+                <td class="fw-semibold text-navy">{{ log.destination }}</td>
+                <td class="small text-muted font-monospace">{{ log.searched_at }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- MODAL: ADD / EDIT BUS STOP -->
+<div class="modal fade" id="stopModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header border-bottom">
+        <h5 class="modal-title fw-bold text-navy" id="stopModalTitle">Add New Bus Stop</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="addStopForm">
+        <div class="modal-body p-4">
+          <input type="hidden" id="editStopId" value="">
+          
+          <div class="mb-3">
+            <label for="stopNameInput" class="form-label small fw-bold text-navy">Stop Name</label>
+            <input type="text" class="form-control rounded-3" id="stopNameInput" required placeholder="e.g. Model Town Gol Market">
+          </div>
+
+          <div class="mb-3">
+            <label for="stopAreaInput" class="form-label small fw-bold text-navy">Locality / Area</label>
+            <input type="text" class="form-control rounded-3" id="stopAreaInput" required placeholder="e.g. Model Town">
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label for="stopLatInput" class="form-label small fw-bold text-navy">Latitude</label>
+              <input type="number" step="0.0001" class="form-control rounded-3" id="stopLatInput" required placeholder="30.9010">
+            </div>
+            <div class="col-6">
+              <label for="stopLonInput" class="form-label small fw-bold text-navy">Longitude</label>
+              <input type="number" step="0.0001" class="form-control rounded-3" id="stopLonInput" required placeholder="75.8450">
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <label for="stopFacilitiesInput" class="form-label small fw-bold text-navy">Facilities & Amenities</label>
+            <input type="text" class="form-control rounded-3" id="stopFacilitiesInput" value="Shelter, Seating, Lighting" placeholder="Shelter, Seating, Wheelchair Ramp, Lighting...">
+          </div>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary rounded-pill px-4">Save Bus Stop</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD BUS ROUTE -->
+<div class="modal fade" id="routeModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header border-bottom">
+        <h5 class="modal-title fw-bold text-navy">Create New Bus Route</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="addRouteForm">
+        <div class="modal-body p-4">
+          <div class="row g-2 mb-3">
+            <div class="col-4">
+              <label for="routeNumberInput" class="form-label small fw-bold text-navy">Route No.</label>
+              <input type="text" class="form-control rounded-3" id="routeNumberInput" required placeholder="108">
+            </div>
+            <div class="col-8">
+              <label for="routeNameInput" class="form-label small fw-bold text-navy">Corridor Name</label>
+              <input type="text" class="form-control rounded-3" id="routeNameInput" required placeholder="e.g. West Campus Shuttle">
+            </div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label for="routeStartStopSelect" class="form-label small fw-bold text-navy">Origin Terminus</label>
+              <select class="form-select rounded-3" id="routeStartStopSelect" required>
+                {% for s in stops %}
+                  <option value="{{ s.id }}">{{ s.stop_name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-6">
+              <label for="routeEndStopSelect" class="form-label small fw-bold text-navy">Destination Terminus</label>
+              <select class="form-select rounded-3" id="routeEndStopSelect" required>
+                {% for s in stops %}
+                  <option value="{{ s.id }}" {% if loop.index == 2 %}selected{% endif %}>{{ s.stop_name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-4">
+              <label for="routeDurationInput" class="form-label small fw-bold text-navy">Est. Duration</label>
+              <input type="number" class="form-control rounded-3" id="routeDurationInput" value="35" required>
+            </div>
+            <div class="col-4">
+              <label for="routeOpStartInput" class="form-label small fw-bold text-navy">Starts</label>
+              <input type="time" class="form-control rounded-3" id="routeOpStartInput" value="06:00" required>
+            </div>
+            <div class="col-4">
+              <label for="routeOpEndInput" class="form-label small fw-bold text-navy">Ends</label>
+              <input type="time" class="form-control rounded-3" id="routeOpEndInput" value="22:00" required>
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <label for="routeColorInput" class="form-label small fw-bold text-navy">Route Theme Color</label>
+            <input type="color" class="form-control form-control-color w-100 rounded-3" id="routeColorInput" value="#2563eb">
+          </div>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary rounded-pill px-4">Create Route</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: POST ANNOUNCEMENT -->
+<div class="modal fade" id="announcementModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header border-bottom">
+        <h5 class="modal-title fw-bold text-navy">Publish Transit Announcement</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="addAnnouncementForm">
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label for="annTitleInput" class="form-label small fw-bold text-navy">Headline Title</label>
+            <input type="text" class="form-control rounded-3" id="annTitleInput" required placeholder="e.g. Extra Services for Exam Week">
+          </div>
+
+          <div class="mb-3">
+            <label for="annRouteSelect" class="form-label small fw-bold text-navy">Affected Route (Optional)</label>
+            <select class="form-select rounded-3" id="annRouteSelect">
+              <option value="">-- All City Routes (General Notice) --</option>
+              {% for r in routes %}
+                <option value="{{ r.id }}">Route {{ r.route_number }} - {{ r.route_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-2">
+            <label for="annDescInput" class="form-label small fw-bold text-navy">Notice Details</label>
+            <textarea class="form-control rounded-3" id="annDescInput" rows="3" required placeholder="Describe the announcement, schedule adjustment, or service notice..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-light rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-warning text-dark fw-bold rounded-pill px-4">Publish Announcement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

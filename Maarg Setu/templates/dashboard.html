@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}Passenger Dashboard - MAARGSETU{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Welcome Banner -->
+  <div class="custom-card p-4 mb-4 border-0 shadow-sm" style="background: linear-gradient(135deg, #eff6ff 0%, #e0f2fe 100%);">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <span class="badge bg-primary text-white rounded-pill px-3 py-1 mb-2">COMMUTER PROFILE</span>
+        <h2 class="fw-bold text-navy mb-1">Namaste, {{ user.name }}!</h2>
+        <p class="text-muted small mb-0">
+          <i class="bi bi-envelope me-1"></i> {{ user.email }} • Member since {{ user.created_at[:10] }}
+        </p>
+      </div>
+
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('find_routes_view') }}" class="btn btn-primary rounded-pill px-4 shadow-sm">
+          <i class="bi bi-search me-1"></i> Plan a New Journey
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    
+    <!-- Left Column: Saved Favourite Routes -->
+    <div class="col-lg-7">
+      <div class="custom-card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-navy mb-0">
+            <i class="bi bi-bookmark-heart-fill text-danger me-2"></i>Saved Favourite Routes
+          </h5>
+          <span class="badge bg-light text-dark border">{{ favourites|length }} Saved</span>
+        </div>
+
+        {% if favourites %}
+          <div class="d-flex flex-column gap-3">
+            {% for fav in favourites %}
+            <div class="p-3 bg-light rounded-3 border d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <span class="badge text-white px-2 py-1" style="background-color: {{ fav.color_code or '#2563eb' }}; font-weight: bold;">
+                    Route {{ fav.route_number }}
+                  </span>
+                  <span class="fw-bold text-navy">{{ fav.route_name }}</span>
+                </div>
+                <div class="small text-muted">
+                  {{ fav.start_stop_name }} ➔ {{ fav.end_stop_name }} (~{{ fav.estimated_duration }} mins)
+                </div>
+              </div>
+
+              <div class="d-flex gap-2">
+                <a href="{{ url_for('find_routes_view', **{'from': fav.start_stop_name, 'to': fav.end_stop_name}) }}" class="btn btn-sm btn-primary">
+                  <i class="bi bi-signpost-2"></i> Search Now
+                </a>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteFavRoute({{ fav.id }}, '{{ fav.route_number }}')">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-4 bg-light rounded-3 border">
+            <i class="bi bi-bookmark-plus fs-2 text-muted mb-2 d-block"></i>
+            <h6 class="text-navy">No Favourite Routes Saved Yet</h6>
+            <p class="text-muted small mb-3">Bookmark your daily office, university, or market routes to access them here instantly.</p>
+            <a href="{{ url_for('explore_view') }}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+              Browse Bus Routes
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right Column: Recent Journey Searches -->
+    <div class="col-lg-5">
+      <div class="custom-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold text-navy mb-0">
+            <i class="bi bi-clock-history text-primary me-2"></i>Recent Searches
+          </h5>
+          <span class="badge bg-light text-dark border">{{ searches|length }} Queries</span>
+        </div>
+
+        {% if searches %}
+          <div class="list-group list-group-flush">
+            {% for s in searches %}
+            <div class="list-group-item px-0 py-2 border-bottom d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-semibold text-navy small mb-1">
+                  {{ s.source }} ➔ {{ s.destination }}
+                </div>
+                <div class="text-muted" style="font-size: 11px;">
+                  <i class="bi bi-calendar3 me-1"></i> {{ s.searched_at }}
+                </div>
+              </div>
+              <a href="{{ url_for('find_routes_view', **{'from': s.source, 'to': s.destination}) }}" class="btn btn-xs btn-outline-primary" style="font-size: 11px; padding: 3px 8px;">
+                Repeat <i class="bi bi-arrow-right"></i>
+              </a>
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-4 bg-light rounded-3 border">
+            <i class="bi bi-search fs-2 text-muted mb-2 d-block"></i>
+            <h6 class="text-navy">No Recent Searches</h6>
+            <p class="text-muted small mb-0">Searches you perform will be saved here for rapid repeats.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  function deleteFavRoute(favId, routeNum) {
+    if (!confirm(`Remove Route ${routeNum} from your favourites?`)) return;
+
+    fetch(`/api/favourites/${favId}`, { method: 'DELETE' })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          showToast('Removed from favourites', 'info');
+          setTimeout(() => window.location.reload(), 500);
+        }
+      });
+  }
+</script>
+{% endblock %}

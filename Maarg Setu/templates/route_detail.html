@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block title %}Route {{ route.route_number }} - {{ route.route_name }} | MAARGSETU{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Back Link & Header -->
+  <div class="mb-3">
+    <a href="{{ url_for('explore_view') }}" class="text-secondary small fw-bold">
+      <i class="bi bi-arrow-left me-1"></i> Back to All Routes
+    </a>
+  </div>
+
+  <div class="custom-card p-4 mb-4 border-top border-4 shadow-sm" style="border-top-color: {{ route.color_code }} !important;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="badge px-3 py-2 text-white fw-bold" style="background-color: {{ route.color_code }}; font-size: 16px; border-radius: 8px;">
+            Route {{ route.route_number }}
+          </span>
+          <span class="badge bg-light text-dark border">City Public Bus Line</span>
+          <span class="badge bg-success-subtle text-success border">₹{{ route.fare_amount|int if route.fare_amount else 20 }} Standard Fare</span>
+        </div>
+        <h2 class="fw-bold text-navy mb-1">{{ route.route_name }}</h2>
+        <div class="text-muted small">
+          Connecting <strong>{{ route.start_stop_name }}</strong> ({{ route.start_area }}) to <strong>{{ route.end_stop_name }}</strong> ({{ route.end_area }})
+        </div>
+      </div>
+
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('find_routes_view', **{'from': route.start_stop_name, 'to': route.end_stop_name}) }}" class="btn btn-primary rounded-pill px-4">
+          <i class="bi bi-signpost-2 me-1"></i> Plan Trip on This Route
+        </a>
+      </div>
+    </div>
+
+    <!-- Quick Metrics Banner -->
+    <div class="row g-3 mt-3 pt-3 border-top">
+      <div class="col-md-3 col-6">
+        <span class="small text-muted d-block">Estimated Total Duration</span>
+        <strong class="text-navy fs-5"><i class="bi bi-clock-fill text-primary me-1"></i>~{{ route.estimated_duration }} mins</strong>
+      </div>
+      <div class="col-md-3 col-6">
+        <span class="small text-muted d-block">Operating Window</span>
+        <strong class="text-navy fs-5"><i class="bi bi-sun-fill text-warning me-1"></i>{{ route.operating_start }} - {{ route.operating_end }}</strong>
+      </div>
+      <div class="col-md-3 col-6">
+        <span class="small text-muted d-block">Total Transit Stops</span>
+        <strong class="text-navy fs-5"><i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ stops|length }} Stops</strong>
+      </div>
+      <div class="col-md-3 col-6">
+        <span class="small text-muted d-block">Departure Frequencies</span>
+        <strong class="text-navy fs-5"><i class="bi bi-calendar3 text-success me-1"></i>{{ schedules|length }} Departures/day</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left: Complete Sequential Stops List -->
+    <div class="col-lg-5">
+      <div class="custom-card p-4">
+        <h5 class="fw-bold text-navy mb-3"><i class="bi bi-list-ol text-primary me-2"></i>Stop Sequence</h5>
+
+        <div class="timeline-stepper">
+          {% for st in stops %}
+          <div class="timeline-step {% if loop.first %}start{% elif loop.last %}arrive{% else %}board{% endif %}">
+            <div class="timeline-step-icon">
+              {% if loop.first %}
+                <i class="bi bi-geo-alt-fill text-success"></i>
+              {% elif loop.last %}
+                <i class="bi bi-flag-fill text-danger"></i>
+              {% else %}
+                <span style="font-size: 10px; font-weight: bold;">{{ st.stop_order }}</span>
+              {% endif %}
+            </div>
+            <div class="timeline-step-content">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-bold text-navy small">{{ st.stop_name }}</span>
+                {% if not loop.first %}
+                  <span class="badge bg-light text-muted border" style="font-size: 10px;">+{{ st.distance_from_previous }} km</span>
+                {% else %}
+                  <span class="badge bg-success text-white" style="font-size: 10px;">Terminus</span>
+                {% endif %}
+              </div>
+              <div class="text-muted small">{{ st.area }}</div>
+              {% if st.facilities %}
+                <div class="small text-secondary" style="font-size: 10px;">{{ st.facilities }}</div>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Scheduled Departures -->
+      <div class="custom-card p-4 mt-4">
+        <h5 class="fw-bold text-navy mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Scheduled Departures</h5>
+        <div class="d-flex flex-wrap gap-2">
+          {% for sch in schedules %}
+            <span class="badge bg-light text-dark border px-2 py-2 fs-6 font-monospace">
+              {{ sch.departure_time }}
+            </span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Route Trace Map -->
+    <div class="col-lg-7">
+      <div class="sticky-top" style="top: 85px;">
+        <h5 class="fw-bold text-navy mb-2"><i class="bi bi-map text-primary me-2"></i>Route Trajectory on Map</h5>
+        <div id="routeDetailMap" class="map-container" style="height: 580px;"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const stopsData = [
+      {% for st in stops %}
+        {
+          id: {{ st.id }},
+          name: "{{ st.stop_name }}",
+          area: "{{ st.area }}",
+          lat: {{ st.latitude }},
+          lon: {{ st.longitude }},
+          order: {{ st.stop_order }}
+        }{% if not loop.last %},{% endif %}
+      {% endfor %}
+    ];
+
+    if (stopsData.length === 0) return;
+
+    const map = L.map('routeDetailMap').setView([stopsData[0].lat, stopsData[0].lon], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap | MAARGSETU'
+    }).addTo(map);
+
+    const latlngs = stopsData.map(s => [s.lat, s.lon]);
+
+    // Draw route line
+    L.polyline(latlngs, {
+      color: "{{ route.color_code }}",
+      weight: 6,
+      opacity: 0.85
+    }).addTo(map);
+
+    // Add markers
+    stopsData.forEach((st, idx) => {
+      const isStart = idx === 0;
+      const isEnd = idx === stopsData.length - 1;
+
+      let iconClass = 'pin-stop';
+      if (isStart) iconClass = 'pin-source';
+      if (isEnd) iconClass = 'pin-dest';
+
+      const icon = L.divIcon({
+        className: `custom-map-pin ${iconClass}`,
+        html: `<span>${st.order}</span>`,
+        iconSize: [26, 26],
+        iconAnchor: [13, 13]
+      });
+
+      L.marker([st.lat, st.lon], { icon: icon })
+        .bindPopup(`<strong>Stop ${st.order}: ${st.name}</strong><br><small>${st.area}</small>`)
+        .addTo(map);
+    });
+
+    map.fitBounds(L.latLngBounds(latlngs), { padding: [50, 50] });
+  });
+</script>
+{% endblock %}

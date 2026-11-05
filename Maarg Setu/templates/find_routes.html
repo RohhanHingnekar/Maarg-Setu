@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block title %}Smart Route Finder & Journey Planner - MAARGSETU{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  
+  <!-- Page Header -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-1 rounded-pill mb-2">
+        <i class="bi bi-cpu-fill me-1"></i> Graph Routing Engine
+      </span>
+      <h2 class="fw-bold text-navy mb-0">Smart Route Finder & Journey Planner</h2>
+      <p class="text-muted small mb-0">Discover direct and transfer transit paths with fare, duration, and stop-by-stop instructions.</p>
+    </div>
+    <div class="mt-2 mt-md-0 d-flex gap-2">
+      <a href="{{ url_for('explore_view') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+        <i class="bi bi-collection me-1"></i> Route Catalog
+      </a>
+      <a href="{{ url_for('nearby_stops_view') }}" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+        <i class="bi bi-pin-map me-1"></i> Nearby Stops
+      </a>
+    </div>
+  </div>
+
+  <!-- Search Filter Form Bar -->
+  <div class="search-box-card p-3 mb-4 shadow-sm border">
+    <form id="routeSearchForm">
+      <div class="row g-2 align-items-center">
+        
+        <!-- Source Input -->
+        <div class="col-lg-3 col-md-6 position-relative">
+          <label class="form-label small fw-bold text-navy mb-1" data-i18n="label_source">From / Starting Stop</label>
+          <div class="input-group-custom">
+            <i class="bi bi-geo-alt-fill text-success me-2"></i>
+            <input type="text" id="sourceInput" name="from" value="{{ initial_from }}" placeholder="Starting bus stop..." autocomplete="off" required data-i18n-ph="ph_source">
+            
+            <button type="button" class="btn-input-tool btn-voice-input" data-target-input="sourceInput" title="Voice Search" aria-label="Voice Search Source">
+              <i class="bi bi-mic-fill"></i>
+            </button>
+            <button type="button" class="btn-input-tool" id="btnUseLocation" title="Use Current GPS Location" aria-label="Current Location">
+              <i class="bi bi-crosshair"></i>
+            </button>
+          </div>
+          <div id="sourceDropdown" class="autocomplete-dropdown"></div>
+        </div>
+
+        <!-- Swap Button -->
+        <div class="col-lg-auto col-12 text-center my-1 my-lg-0">
+          <button type="button" class="btn-swap-locations" id="btnSwapLocations" title="Swap Locations" aria-label="Swap Locations">
+            <i class="bi bi-arrow-left-right d-none d-lg-inline"></i>
+            <i class="bi bi-arrow-down-up d-inline d-lg-none"></i>
+          </button>
+        </div>
+
+        <!-- Destination Input -->
+        <div class="col-lg-3 col-md-6 position-relative">
+          <label class="form-label small fw-bold text-navy mb-1" data-i18n="label_destination">To / Destination Stop</label>
+          <div class="input-group-custom">
+            <i class="bi bi-flag-fill text-danger me-2"></i>
+            <input type="text" id="destinationInput" name="to" value="{{ initial_to }}" placeholder="Destination stop..." autocomplete="off" required data-i18n-ph="ph_destination">
+            
+            <button type="button" class="btn-input-tool btn-voice-input" data-target-input="destinationInput" title="Voice Search" aria-label="Voice Search Destination">
+              <i class="bi bi-mic-fill"></i>
+            </button>
+          </div>
+          <div id="destinationDropdown" class="autocomplete-dropdown"></div>
+        </div>
+
+        <!-- Departure Time -->
+        <div class="col-lg-2 col-md-4">
+          <label class="form-label small fw-bold text-navy mb-1" data-i18n="label_departure">Departure</label>
+          <input type="time" class="form-control rounded-3 py-2 border" id="departureTimeInput" value="08:30">
+        </div>
+
+        <!-- Travel Preference -->
+        <div class="col-lg-2 col-md-4">
+          <label class="form-label small fw-bold text-navy mb-1" data-i18n="label_preference">Preference</label>
+          <select class="form-select rounded-3 py-2 border" id="preferenceSelect">
+            <option value="recommended" {% if initial_pref == 'recommended' %}selected{% endif %} data-i18n="pref_recommended">Recommended</option>
+            <option value="fastest" {% if initial_pref == 'fastest' %}selected{% endif %} data-i18n="pref_fastest">Fastest Route</option>
+            <option value="fewest_transfers" {% if initial_pref == 'fewest_transfers' %}selected{% endif %} data-i18n="pref_transfers">Fewest Transfers</option>
+            <option value="lowest_fare" {% if initial_pref == 'lowest_fare' %}selected{% endif %} data-i18n="pref_fare">Lowest Fare</option>
+            <option value="accessible" {% if initial_pref == 'accessible' %}selected{% endif %} data-i18n="pref_accessible">Wheelchair Access</option>
+          </select>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="col-lg-1 col-md-4 mt-2 mt-md-auto">
+          <label class="form-label d-none d-lg-block mb-1">&nbsp;</label>
+          <button type="submit" class="btn btn-primary w-100 py-2 fw-bold rounded-3 shadow-sm" title="Search Routes">
+            <i class="bi bi-search"></i>
+          </button>
+        </div>
+
+      </div>
+    </form>
+  </div>
+
+  <!-- Main Routing Layout: Results on Left, Leaflet Interactive Map on Right -->
+  <div class="row g-4">
+    
+    <!-- Left Column: Route Choices and Instructions (5 cols) -->
+    <div class="col-lg-5">
+      <div id="routeResultsContainer">
+        
+        <!-- Default State before Search -->
+        <div class="p-4 bg-white rounded-4 border text-center shadow-sm">
+          <div class="feature-icon-wrapper feature-icon-blue mx-auto mb-3">
+            <i class="bi bi-signpost-split fs-3"></i>
+          </div>
+          <h5 class="fw-bold text-navy mb-2">Ready to Plan Your Journey</h5>
+          <p class="text-muted small mb-3">
+            Select your origin and destination from the 20 interconnected stops in Ludhiana to calculate optimal bus sequences and transfers.
+          </p>
+
+          <div class="text-start p-3 bg-light rounded-3 small">
+            <div class="fw-bold text-navy mb-2"><i class="bi bi-lightbulb-fill text-warning me-1"></i> Try These Sample Trips:</div>
+            <ul class="list-unstyled mb-0 d-flex flex-column gap-2">
+              <li>
+                <a href="javascript:void(0)" class="text-decoration-none fw-semibold" onclick="quickFillSearch('Ludhiana Junction Railway Station', 'Punjab Agricultural University (PAU Gate 2)')">
+                  • Railway Station ➔ PAU Gate 2 (Direct, Route 101/107)
+                </a>
+              </li>
+              <li>
+                <a href="javascript:void(0)" class="text-decoration-none fw-semibold" onclick="quickFillSearch('Amar Shaheed Sukhdev ISBT (Bus Stand)', 'Focal Point Phase 5')">
+                  • ISBT Bus Stand ➔ Focal Point (Transfer: Route 106 ➔ 104)
+                </a>
+              </li>
+              <li>
+                <a href="javascript:void(0)" class="text-decoration-none fw-semibold" onclick="quickFillSearch('Clock Tower (Ghanta Ghar)', 'Westend Mall / Wave Cinema')">
+                  • Clock Tower ➔ Westend Mall (Direct Corridor)
+                </a>
+              </li>
+              <li>
+                <a href="javascript:void(0)" class="text-decoration-none fw-semibold" onclick="quickFillSearch('Jalandhar Bypass Chowk', 'BRS Nagar Main Market')">
+                  • Jalandhar Bypass ➔ BRS Nagar (Transfer at Aarti Chowk)
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Right Column: Interactive Leaflet Map (7 cols) -->
+    <div class="col-lg-7">
+      <div class="sticky-top" style="top: 85px;">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small fw-bold text-navy">
+            <i class="bi bi-map me-1 text-primary"></i> Interactive Route Visualization
+          </span>
+          <div class="d-flex gap-2 small">
+            <span class="badge bg-success-subtle text-success border"><i class="bi bi-circle-fill" style="font-size: 8px;"></i> Origin</span>
+            <span class="badge bg-warning-subtle text-warning-emphasis border"><i class="bi bi-circle-fill" style="font-size: 8px;"></i> Transfer</span>
+            <span class="badge bg-danger-subtle text-danger border"><i class="bi bi-circle-fill" style="font-size: 8px;"></i> Destination</span>
+          </div>
+        </div>
+
+        <!-- Leaflet Map Container -->
+        <div id="routeMap" class="map-container"></div>
+
+        <div class="d-flex justify-content-between align-items-center mt-2 px-1 text-muted small">
+          <span><i class="bi bi-info-circle me-1"></i> Click stops on the map to inspect details or set them as origin/destination.</span>
+          <button class="btn btn-link btn-xs text-secondary p-0 text-decoration-none" onclick="initRouteMap()">
+            <i class="bi bi-arrow-clockwise"></i> Reset View
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Route Finder Engine & Map Scripts -->
+<script src="{{ url_for('static', filename='js/route_finder.js') }}"></script>
+<script>
+  function quickFillSearch(src, dst) {
+    const s = document.getElementById('sourceInput');
+    const d = document.getElementById('destinationInput');
+    if (s && d) {
+      s.value = src;
+      d.value = dst;
+      searchRoutes();
+    }
+  }
+</script>
+{% endblock %}

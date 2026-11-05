@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Nearby Bus Stops & Stations - MAARGSETU{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  
+  <!-- Page Header -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-1 rounded-pill mb-2">
+        <i class="bi bi-geo-alt-fill me-1"></i> Proximity Detection
+      </span>
+      <h2 class="fw-bold text-navy mb-0">Nearby Bus Stops & Stations</h2>
+      <p class="text-muted small mb-0">Discover transit access points within walking distance with live facility indicators and passing routes.</p>
+    </div>
+    <div class="mt-2 mt-md-0 d-flex gap-2">
+      <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm" id="btnDetectNearbyGPS">
+        <i class="bi bi-crosshair me-1"></i> Detect My Live GPS Location
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter & Manual Fallback Bar -->
+  <div class="search-box-card p-3 mb-4 shadow-sm border">
+    <div class="row g-3 align-items-center">
+      
+      <!-- Area Dropdown Fallback -->
+      <div class="col-md-5">
+        <label for="nearbyAreaFilter" class="form-label small fw-bold text-navy mb-1">
+          <i class="bi bi-buildings me-1 text-primary"></i> Filter by City Area / Colony (Manual Fallback)
+        </label>
+        <select class="form-select rounded-3 py-2 border" id="nearbyAreaFilter">
+          <option value="">-- Choose Ludhiana Area / Landmark --</option>
+          {% for area in areas %}
+            <option value="{{ area }}">{{ area }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Search Radius Selector -->
+      <div class="col-md-4">
+        <label for="nearbyRadiusSelect" class="form-label small fw-bold text-navy mb-1">
+          <i class="bi bi-radar me-1 text-info"></i> Search Radius Circle
+        </label>
+        <select class="form-select rounded-3 py-2 border" id="nearbyRadiusSelect">
+          <option value="2.0">2 km (Walking distance ~20-25 mins)</option>
+          <option value="5.0" selected>5 km (Standard Urban Radius)</option>
+          <option value="8.0">8 km (Extended City Perimeter)</option>
+          <option value="12.0">12 km (Full Metropolitan Area)</option>
+        </select>
+      </div>
+
+      <!-- Quick Action Info -->
+      <div class="col-md-3 text-md-end">
+        <span class="small text-muted d-block mb-1">GPS Blocked?</span>
+        <span class="badge bg-light text-secondary border">Use Area Dropdown Above</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Layout: List on Left, Map on Right -->
+  <div class="row g-4">
+    
+    <!-- Left: Nearby Stops Cards (5 cols) -->
+    <div class="col-lg-5">
+      <div id="nearbyStopsList" style="max-height: 650px; overflow-y: auto; padding-right: 6px;">
+        <!-- Populated via nearby_stops.js -->
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary" role="status"></div>
+          <p class="text-muted mt-2">Loading nearby bus stops...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Leaflet Map with Proximity Circle (7 cols) -->
+    <div class="col-lg-7">
+      <div class="sticky-top" style="top: 85px;">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small fw-bold text-navy">
+            <i class="bi bi-map me-1 text-primary"></i> Proximity Map View
+          </span>
+          <span class="badge bg-info-subtle text-info border">
+            Dashed Circle = Proximity Radius
+          </span>
+        </div>
+
+        <div id="nearbyMap" class="map-container" style="height: 620px;"></div>
+
+        <div class="mt-2 text-muted small">
+          <i class="bi bi-info-circle me-1"></i> Tap any stop marker to inspect passing route numbers and start direct journey planning.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/nearby_stops.js') }}"></script>
+{% endblock %}

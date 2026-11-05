@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}About MAARGSETU & Social Impact - Connecting Routes, Empowering Journeys{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  
+  <!-- Hero Banner -->
+  <div class="text-center max-w-750 mx-auto mb-5">
+    <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2 rounded-pill mb-3">
+      <i class="bi bi-heart-pulse-fill me-1"></i> Public Good Mobility Mission
+    </span>
+    <h1 class="fw-bold text-navy mb-3">About MAARGSETU</h1>
+    <h4 class="text-primary fw-semibold mb-3">Connecting Routes, Empowering Journeys.</h4>
+    <p class="text-muted lead">
+      A digital public transit infrastructure platform designed to make Indian city buses intuitive, reliable, and accessible for everyone.
+    </p>
+  </div>
+
+  <!-- Social Impact Cards -->
+  <div class="row g-4 mb-5">
+    <div class="col-lg-4 col-md-6">
+      <div class="custom-card p-4">
+        <div class="feature-icon-wrapper feature-icon-blue">
+          <i class="bi bi-mortarboard-fill"></i>
+        </div>
+        <h5 class="fw-bold text-navy mb-2">Student & Commuter Support</h5>
+        <p class="text-muted small mb-0">
+          Enables university and school students (like PAU and GNDEC in Ludhiana) to find low-cost bus routes, timetable departure frequencies, and subsidized concession options without relying on expensive ride-hailing services.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6">
+      <div class="custom-card p-4">
+        <div class="feature-icon-wrapper feature-icon-green">
+          <i class="bi bi-shield-check"></i>
+        </div>
+        <h5 class="fw-bold text-navy mb-2">Safe & Predictable Transit</h5>
+        <p class="text-muted small mb-0">
+          Provides clarity on well-lit passenger shelters, digital announcement boards, and verified transfer hubs—helping daily workers, women, and seniors travel with greater security and peace of mind.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6">
+      <div class="custom-card p-4">
+        <div class="feature-icon-wrapper feature-icon-purple">
+          <i class="bi bi-person-wheelchair"></i>
+        </div>
+        <h5 class="fw-bold text-navy mb-2">Barrier-Free Accessibility</h5>
+        <p class="text-muted small mb-0">
+          MAARGSETU includes dedicated accessibility indicators for stops equipped with wheelchair ramps, low-floor bus boarding, and accessible pedestrian crossings.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6">
+      <div class="custom-card p-4">
+        <div class="feature-icon-wrapper feature-icon-cyan">
+          <i class="bi bi-translate"></i>
+        </div>
+        <h5 class="fw-bold text-navy mb-2">Bilingual & Voice Inclusivity</h5>
+        <p class="text-muted small mb-0">
+          Full Hindi language support and browser speech recognition ensure that language barriers or digital literacy hurdles do not prevent citizens from navigating city transit.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6">
+      <div class="custom-card p-4">
+        <div class="feature-icon-wrapper feature-icon-blue">
+          <i class="bi bi-wallet2"></i>
+        </div>
+        <h5 class="fw-bold text-navy mb-2">Fair Fare Awareness</h5>
+        <p class="text-muted small mb-0">
+          Transparent stage-based distance pricing informs commuters of exact ticket charges beforehand, preventing overcharging and promoting financial transparency.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6">
+      <div class="custom-card p-4">
+        <div class="feature-icon-wrapper feature-icon-green">
+          <i class="bi bi-tree-fill"></i>
+        </div>
+        <h5 class="fw-bold text-navy mb-2">Encouraging Public Bus Use</h5>
+        <p class="text-muted small mb-0">
+          By eliminating route confusion, MAARGSETU seeks to motivate more city residents to choose public buses over private two-wheelers and automobiles.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Technical Architecture & Graph Routing Section -->
+  <div class="custom-card p-4 p-md-5 mb-5 bg-white border">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-6">
+        <span class="section-tag mb-2">Under The Hood</span>
+        <h3 class="fw-bold text-navy mb-3">Graph Routing Algorithm</h3>
+        <p class="text-muted small mb-3">
+          MAARGSETU represents public bus stops as nodes and route corridors as directed edges with multiple cost attributes: travel duration, intermediate stops count, fare slabs, and transfer penalty buffers.
+        </p>
+        <ul class="text-muted small ps-3 mb-4 d-flex flex-column gap-2">
+          <li><strong>Direct Path Search:</strong> Inspects bus routes traversing both source and destination stops.</li>
+          <li><strong>Interchange Transfer Graph:</strong> Evaluates shared intersection hubs (e.g. Aarti Chowk, ISBT Ludhiana, Clock Tower) to link independent routes.</li>
+          <li><strong>Multi-Criteria Categorization:</strong> Classifies journeys into Fastest, Fewest Transfers, Lowest Fare, and Recommended.</li>
+          <li><strong>Spatial Distance Metric:</strong> Uses the Haversine trigonometric formula to calculate geographic proximity for nearby stop discovery.</li>
+        </ul>
+        <a href="{{ url_for('find_routes_view') }}" class="btn btn-primary rounded-pill px-4">
+          Test the Route Algorithm <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+
+      <div class="col-lg-6 text-center">
+        <div class="p-4 rounded-4 bg-light border">
+          <div class="fw-bold text-navy mb-3"><i class="bi bi-hdd-network-fill text-primary me-2"></i>Transit Architecture Stack</div>
+          <div class="d-flex flex-wrap gap-2 justify-content-center">
+            <span class="badge bg-white text-dark border p-2">Python 3.12</span>
+            <span class="badge bg-white text-dark border p-2">Flask REST APIs</span>
+            <span class="badge bg-white text-dark border p-2">SQLite Relational DB</span>
+            <span class="badge bg-white text-dark border p-2">Leaflet.js + OSM</span>
+            <span class="badge bg-white text-dark border p-2">Bootstrap 5.3</span>
+            <span class="badge bg-white text-dark border p-2">Chart.js</span>
+            <span class="badge bg-white text-dark border p-2">Web Speech API</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transparent Prototype Notice -->
+  <div class="alert alert-light border rounded-4 p-4 text-center">
+    <h5 class="fw-bold text-navy mb-2"><i class="bi bi-info-circle text-primary me-2"></i>Prototype & Demonstration Notice</h5>
+    <p class="text-muted small mb-0 mx-auto" style="max-width: 750px;">
+      MAARGSETU is an end-to-end hackathon prototype designed to validate intelligent public transit routing concepts for Indian cities. Ludhiana was selected as the demonstration city with 20 real GPS-coordinated landmarks and 7 simulated transit routes. The platform does not claim to have already reduced actual city congestion or pollution; it demonstrates the software framework and user experience needed to achieve those future goals.
+    </p>
+  </div>
+
+</div>
+{% endblock %}

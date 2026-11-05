@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block title %}Bus Route Explorer & Transit Directory - MAARGSETU{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Header -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-1 rounded-pill mb-2">
+        <i class="bi bi-book-half me-1"></i> Transit Directory
+      </span>
+      <h2 class="fw-bold text-navy mb-0">Bus Route Explorer & City Network</h2>
+      <p class="text-muted small mb-0">Browse timetables, terminal stops, and complete stop sequences across Ludhiana's bus lines.</p>
+    </div>
+    <div class="mt-2 mt-md-0">
+      <a href="{{ url_for('find_routes_view') }}" class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm">
+        <i class="bi bi-search me-1"></i> Find Routes Between Stops
+      </a>
+    </div>
+  </div>
+
+  <!-- Tabs: Routes Directory vs All Stops Directory -->
+  <ul class="nav nav-pills mb-4 gap-2" id="explorerTab" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active rounded-pill px-4" id="routes-tab" data-bs-toggle="tab" data-bs-target="#routes-pane" type="button" role="tab" aria-selected="true">
+        <i class="bi bi-bus-front me-1"></i> Bus Routes ({{ routes|length }})
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link rounded-pill px-4" id="stops-tab" data-bs-toggle="tab" data-bs-target="#stops-pane" type="button" role="tab" aria-selected="false">
+        <i class="bi bi-geo-alt me-1"></i> All Bus Stops ({{ stops|length }})
+      </button>
+    </li>
+  </ul>
+
+  <!-- Tab Panes -->
+  <div class="tab-content" id="explorerTabContent">
+    
+    <!-- PANE 1: BUS ROUTES CATALOG -->
+    <div class="tab-pane fade show active" id="routes-pane" role="tabpanel">
+      <!-- Search Input -->
+      <div class="search-box-card p-3 mb-4 shadow-sm border">
+        <div class="input-group-custom">
+          <i class="bi bi-search text-muted me-2"></i>
+          <input type="text" id="searchRouteExplorerInput" placeholder="Search by Route Number (e.g. 101), Corridor Name, or Stop...">
+        </div>
+      </div>
+
+      <!-- Routes Grid -->
+      <div class="row g-4" id="routesContainer">
+        {% for route in routes %}
+        <div class="col-lg-4 col-md-6 route-directory-card" 
+             data-route-number="{{ route.route_number }}" 
+             data-route-name="{{ route.route_name }}"
+             data-stops="{{ route.start_stop_name }} {{ route.end_stop_name }}">
+          
+          <div class="custom-card p-4 d-flex flex-column justify-content-between h-100">
+            <div>
+              <!-- Top Header: Route Number Badge & Base Fare -->
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="badge px-3 py-2 text-white fw-bold" style="background-color: {{ route.color_code }}; font-size: 15px; border-radius: 10px;">
+                  <i class="bi bi-bus-front-fill me-1"></i> Route {{ route.route_number }}
+                </span>
+                <span class="fw-bold text-success">
+                  {% if route.fare_amount %}₹{{ route.fare_amount|int }}{% else %}₹20{% endif %} Base Fare
+                </span>
+              </div>
+
+              <!-- Route Title -->
+              <h5 class="fw-bold text-navy mb-2">{{ route.route_name }}</h5>
+
+              <!-- Origin & Destination -->
+              <div class="p-3 bg-light rounded-3 mb-3 border">
+                <div class="small mb-1">
+                  <i class="bi bi-circle-fill text-success" style="font-size: 9px;"></i> 
+                  <span class="text-muted">Origin:</span> <strong>{{ route.start_stop_name }}</strong>
+                </div>
+                <div class="small">
+                  <i class="bi bi-circle-fill text-danger" style="font-size: 9px;"></i> 
+                  <span class="text-muted">Terminal:</span> <strong>{{ route.end_stop_name }}</strong>
+                </div>
+              </div>
+
+              <!-- Route Metrics -->
+              <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="metric-pill small">
+                  <i class="bi bi-clock-fill text-primary"></i> ~{{ route.estimated_duration }} mins
+                </span>
+                <span class="metric-pill small">
+                  <i class="bi bi-geo-alt-fill text-danger"></i> {{ route.stops_count }} Stops
+                </span>
+                <span class="metric-pill small">
+                  <i class="bi bi-sun-fill text-warning"></i> {{ route.operating_start }} - {{ route.operating_end }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Footer Actions -->
+            <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+              <a href="{{ url_for('find_routes_view', **{'from': route.start_stop_name, 'to': route.end_stop_name}) }}" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-signpost-2"></i> Plan Trip
+              </a>
+              <a href="{{ url_for('route_detail_view', route_id=route.id) }}" class="btn btn-sm btn-primary">
+                View Timetable & Stops <i class="bi bi-chevron-right ms-1"></i>
+              </a>
+            </div>
+
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- PANE 2: BUS STOPS DIRECTORY -->
+    <div class="tab-pane fade" id="stops-pane" role="tabpanel">
+      <!-- Search Input -->
+      <div class="search-box-card p-3 mb-4 shadow-sm border">
+        <div class="input-group-custom">
+          <i class="bi bi-search text-muted me-2"></i>
+          <input type="text" id="searchStopDirectoryInput" placeholder="Filter bus stops by name or city locality (e.g. Ferozepur Road, Model Town, ISBT)...">
+        </div>
+      </div>
+
+      <!-- Stops Table -->
+      <div class="custom-card p-0 overflow-hidden">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 table-custom">
+            <thead>
+              <tr>
+                <th style="width: 70px;">ID</th>
+                <th>Bus Stop Name</th>
+                <th>Locality / Area</th>
+                <th>Amenities & Accessibility</th>
+                <th>Coordinates</th>
+                <th style="width: 160px;" class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for stop in stops %}
+              <tr class="stop-directory-row" data-stop-name="{{ stop.stop_name }}" data-stop-area="{{ stop.area }}">
+                <td class="fw-bold text-muted">#{{ stop.id }}</td>
+                <td>
+                  <span class="fw-bold text-navy">{{ stop.stop_name }}</span>
+                </td>
+                <td>
+                  <span class="badge bg-light text-dark border">{{ stop.area }}</span>
+                </td>
+                <td>
+                  <small class="text-secondary">
+                    {% if 'Wheelchair' in stop.facilities %}
+                      <i class="bi bi-person-wheelchair text-success me-1" title="Wheelchair Accessible Ramp"></i>
+                    {% endif %}
+                    {{ stop.facilities }}
+                  </small>
+                </td>
+                <td>
+                  <small class="text-muted font-monospace">{{ stop.latitude|round(4) }}, {{ stop.longitude|round(4) }}</small>
+                </td>
+                <td class="text-end">
+                  <a href="{{ url_for('find_routes_view', **{'from': stop.stop_name}) }}" class="btn btn-xs btn-outline-primary" style="font-size: 11px;">
+                    Depart From Here
+                  </a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/route_explorer.js') }}"></script>
+{% endblock %}
